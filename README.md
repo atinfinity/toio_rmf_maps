@@ -48,16 +48,21 @@ flowchart TB
     FA -->|NavigateToPose| NAV
     NAV -->|cmd_vel| REAL
     NAV -->|cmd_vel| SIM
+    REAL -.->|pose| FA
+    SIM -.->|TF| FA
     BR -.->|launch| RMF
     BR -.->|launch| ROBOT
 ```
 
-- 本パッケージは**地図資材のみ**を提供し、ノードは持たない
-- `building_map_server` には `maps/toio_<mat>/toio_<mat>.building.yaml` を、
-  `toio_fleet_adapter` には `maps/toio_<mat>/nav_graphs/0.yaml` を渡す
-  (toio_rmf_bringupの `mat:=a3` / `a4` で自動選択)
-- floorplan画像はtoio_navigationのmap画像と同一のものを使い、
-  `verify_alignment.py` で一致を検証する
+本パッケージは**地図資材のみ**を提供し、ノードは持たない。
+
+| パッケージ | このパッケージとの関係 |
+| --- | --- |
+| [toio_rmf_bringup](https://github.com/atinfinity/toio_rmf_bringup) | `mat:=a3` / `a4` に応じて `building.yaml` とnavグラフのパスを解決し、全体を一括起動 |
+| Open-RMF (`building_map_server`) | `maps/toio_<mat>/toio_<mat>.building.yaml` を読み込みフロアプランを配信 |
+| [toio_fleet_adapter](https://github.com/atinfinity/toio_fleet_adapter) | `maps/toio_<mat>/nav_graphs/0.yaml` をフリートのnavグラフとして読み込む |
+| [toio_navigation](https://github.com/atinfinity/toio_navigation) | Nav2用のmap.yaml / map画像の供給元。floorplan画像は同一で、座標系も一致させている |
+| [toio_ros2](https://github.com/atinfinity/toio_ros2) / [toio_gazebo](https://github.com/atinfinity/toio_gazebo) | 実機・シミュレーションのロボット層(本パッケージとの直接の依存は無い) |
 
 ## 座標系の設計(重要)
 
