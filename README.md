@@ -11,42 +11,53 @@ toioプレイマット用のOpen-RMF地図資材(building.yaml / navグラフ)�
 
 ## 対応環境
 
-- Ubuntu 24.04
-- ROS 2 Jazzy
-- Open-RMF(navグラフ生成に `rmf_building_map_tools` を使用)
+| 項目 | バージョン |
+| --- | --- |
+| OS | Ubuntu 24.04 |
+| ROS 2 | Jazzy Jalisco |
+| Open-RMF | Jazzyのバイナリ(`ros-jazzy-rmf-dev`) |
+| Gazebo | Harmonic(シミュレーションを使う場合のみ) |
+
+関連パッケージ(toio_ros2 / toio_navigation)は `jazzy` ブランチ、
+toio_description / toio_gazebo は `main` ブランチを使用する。
+環境構築手順は [toio_rmf_bringup/docs/SETUP.md](https://github.com/atinfinity/toio_rmf_bringup/blob/main/docs/SETUP.md) を参照。
 
 ## 関連パッケージとの関係
 
-このパッケージは地図資材のみを提供し、ノードは持たない。
-`building.yaml` はRMFの `building_map_server` が、生成された `nav_graphs/0.yaml` は
-`toio_fleet_adapter` が読み込む(いずれも `toio_rmf_bringup` から一括起動される)。
-
 ```mermaid
-flowchart LR
-    MAPS["toio_rmf_maps<br/>(このリポジトリ)<br/>building.yaml<br/>nav_graphs/0.yaml"]
+flowchart TB
+    MAPS["<b>toio_rmf_maps</b><br/>building.yaml / navグラフ"]
 
-    subgraph RUN["toio_rmf_bringup が一括起動"]
-        BMS["building_map_server<br/>(Open-RMF)"]
+    subgraph RMF["Open-RMF層"]
+        CORE["RMFコア<br/>building_map_server /<br/>traffic_schedule / task_dispatcher"]
         FA["toio_fleet_adapter<br/>(EasyFullControl)"]
-        NAV["toio_navigation<br/>Nav2 + map.yaml / map画像"]
-        ROBOT["toio_ros2(実機)<br/>toio_gazebo(シミュレーション)"]
-
-        FA -->|NavigateToPose| NAV
-        NAV -->|cmd_vel| ROBOT
-        ROBOT -.->|pose / TF| FA
     end
 
-    MAPS -->|building.yaml| BMS
+    subgraph ROBOT["ロボット層"]
+        NAV["toio_navigation<br/>(Nav2 + map.yaml / map画像)"]
+        REAL["toio_ros2<br/>(BLE / 実機)"]
+        SIM["toio_gazebo +<br/>toio_description<br/>(シミュレーション)"]
+    end
+
+    BR["toio_rmf_bringup<br/>(一括起動)"]
+
+    MAPS -->|building.yaml| CORE
     MAPS -->|nav_graphs/0.yaml| FA
-    MAPS <-.->|同一のmap画像・座標系が一致| NAV
+    NAV -->|map画像・resolution / origin<br/>を一致させる| MAPS
+    CORE <--> FA
+    FA -->|NavigateToPose| NAV
+    NAV -->|cmd_vel| REAL
+    NAV -->|cmd_vel| SIM
+    BR -.->|launch| RMF
+    BR -.->|launch| ROBOT
 ```
 
-| パッケージ | このパッケージとの関係 |
-| --- | --- |
-| [toio_rmf_bringup](https://github.com/atinfinity/toio_rmf_bringup) | `mat:=a3/a4` に応じて`building.yaml`とnavグラフのパスを解決し、全体を起動 |
-| [toio_fleet_adapter](https://github.com/atinfinity/toio_fleet_adapter) | `nav_graphs/0.yaml` をフリートのnavグラフとして読み込む |
-| [toio_navigation](https://github.com/atinfinity/toio_navigation) | Nav2用のmap.yaml/map画像の供給元。floorplan画像は同一で、座標系も一致させている |
-| [toio_ros2](https://github.com/atinfinity/toio_ros2) / [toio_gazebo](https://github.com/atinfinity/toio_gazebo) | 実機・シミュレーションのロボット層(このパッケージとの直接の依存は無い) |
+- 本パッケージは**地図資材のみ**を提供し、ノードは持たない
+- `building_map_server` には `maps/toio_<mat>/toio_<mat>.building.yaml` を、
+  `toio_fleet_adapter` には `maps/toio_<mat>/nav_graphs/0.yaml` を渡す
+  (toio_rmf_bringupの `mat:=a3` / `a4` で自動選択)
+- floorplan画像はtoio_navigationのmap画像と同一のものを使い、
+  `verify_alignment.py` で一致を検証する
 
 ## 座標系の設計(重要)
 
