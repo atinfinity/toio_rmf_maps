@@ -23,6 +23,11 @@ toio_navigationの地図はこの条件を満たすため、フリートアダ�
 
 `charger_1` / `charger_2`(充電・パーキング)、`patrol_A`〜`patrol_D`(巡回先)
 
+## ドキュメント
+
+各マップの構成・頂点座標・レーン・座標系の詳細は
+[docs/maps.md](docs/maps.md)(図解あり)を参照。
+
 ## ビルド・検証
 
 ```bash

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 510" width="660" height="510" font-family="Helvetica Neue, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="cfArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#d1741f"/>
+    </marker>
+    <marker id="cfArrowGray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#6e7781"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="660" height="510" fill="#ffffff"/>
+  <text x="24" y="28" font-size="15" font-weight="bold" fill="#24292f">pixel frame (traffic-editor) to RMF / Nav2 metric frame</text>
+
+  <!-- floorplan image -->
+  <rect x="140" y="96" width="336" height="240" fill="#fafafa" stroke="#24292f" stroke-width="3"/>
+  <text x="468" y="328" font-size="11" fill="#6e7781" text-anchor="end">toio_a3_map.png : 84 x 60 px</text>
+
+  <!-- metric frame axes (origin = top-left corner of the image) -->
+  <line x1="140" y1="96" x2="300" y2="96" stroke="#d1741f" stroke-width="2.5" marker-end="url(#cfArrow)"/>
+  <line x1="140" y1="96" x2="140" y2="56" stroke="#d1741f" stroke-width="2.5" marker-end="url(#cfArrow)"/>
+  <text x="308" y="90" font-size="12" font-weight="bold" fill="#d1741f">+x [m]</text>
+  <text x="150" y="62" font-size="12" font-weight="bold" fill="#d1741f">+y [m]</text>
+  <circle cx="140" cy="96" r="4" fill="#d1741f"/>
+  <text x="128" y="88" font-size="11" fill="#d1741f" text-anchor="end">origin (0, 0)</text>
+
+  <!-- pixel frame axes (same corner, offset for clarity) -->
+  <line x1="152" y1="110" x2="234" y2="110" stroke="#6e7781" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#cfArrowGray)"/>
+  <line x1="152" y1="110" x2="152" y2="210" stroke="#6e7781" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#cfArrowGray)"/>
+  <text x="240" y="114" font-size="11" fill="#6e7781">x_px</text>
+  <text x="160" y="222" font-size="11" fill="#6e7781">y_px</text>
+
+  <!-- sample vertex: patrol_A at px(32, 14) -->
+  <line x1="268" y1="96" x2="268" y2="152" stroke="#0969da" stroke-width="1" stroke-dasharray="4 3"/>
+  <line x1="140" y1="152" x2="268" y2="152" stroke="#0969da" stroke-width="1" stroke-dasharray="4 3"/>
+  <circle cx="268" cy="152" r="6" fill="#0969da"/>
+  <text x="282" y="148" font-size="12" font-weight="bold" fill="#0969da">patrol_A</text>
+  <text x="282" y="164" font-size="11" fill="#57606a">px (32, 14) = (0.160, -0.070) m</text>
+  <text x="204" y="132" font-size="10" fill="#0969da" text-anchor="middle">32 px</text>
+  <text x="136" y="128" font-size="10" fill="#0969da" text-anchor="end">14 px</text>
+
+  <!-- Nav2 origin at bottom-left corner -->
+  <circle cx="140" cy="336" r="4" fill="#2da44e"/>
+  <text x="152" y="356" font-size="11" fill="#2da44e">Nav2 map origin = [0, -H * res] = [0, -0.300]  (bottom-left corner of the image)</text>
+
+  <!-- formulas -->
+  <line x1="24" y1="380" x2="636" y2="380" stroke="#d0d7de" stroke-width="1"/>
+  <g font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#24292f">
+    <text x="24" y="402">scale (building.yaml) == resolution (Nav2 map.yaml) == 0.005 m/px</text>
+    <text x="24" y="424">RMF  : x = x_px * scale</text>
+    <text x="310" y="424">y = -y_px * scale</text>
+    <text x="24" y="446">Nav2 : x = origin_x + x_px * res</text>
+    <text x="310" y="446">y = origin_y + (H - y_px) * res</text>
+    <text x="310" y="468">= -y_px * res (origin = [0, -H * res])</text>
+    <text x="24" y="494" font-weight="bold" fill="#2da44e">=&gt; RMF frame == Nav2 map frame (identity transform)</text>
+  </g>
+</svg>
