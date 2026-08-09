@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 520" width="620" height="520" font-family="Helvetica Neue, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a4Axis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#d1741f"/>
+    </marker>
+    <marker id="a4Dim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#6e7781"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="620" height="520" fill="#ffffff"/>
+  <text x="24" y="28" font-size="15" font-weight="bold" fill="#24292f">toio_a4 : 0.30 x 0.20 m / 4 vertices / 4 one-way lanes (clockwise loop)</text>
+
+  <rect x="80" y="100" width="480" height="320" fill="#fafafa" stroke="#24292f" stroke-width="3"/>
+
+  <!-- metric frame -->
+  <line x1="80" y1="100" x2="180" y2="100" stroke="#d1741f" stroke-width="2.5" marker-end="url(#a4Axis)"/>
+  <line x1="80" y1="100" x2="80" y2="60" stroke="#d1741f" stroke-width="2.5" marker-end="url(#a4Axis)"/>
+  <text x="188" y="94" font-size="12" font-weight="bold" fill="#d1741f">+x</text>
+  <text x="90" y="66" font-size="12" font-weight="bold" fill="#d1741f">+y</text>
+  <circle cx="80" cy="100" r="4" fill="#d1741f"/>
+  <text x="90" y="88" font-size="11" fill="#d1741f">origin (0, 0)</text>
+
+  <!-- lanes: charger_1 -> patrol_A -> charger_2 -> patrol_B -> charger_1 -->
+  <g stroke="#4c8bf5" stroke-width="4" stroke-linecap="round">
+    <line x1="160" y1="260" x2="320" y2="196"/>
+    <line x1="320" y1="196" x2="480" y2="260"/>
+    <line x1="480" y1="260" x2="320" y2="324"/>
+    <line x1="320" y1="324" x2="160" y2="260"/>
+  </g>
+
+  <!-- direction arrows -->
+  <g fill="#1f6feb">
+    <path d="M -9 -6 L 9 0 L -9 6 Z" transform="translate(208 240.8) rotate(-21.8)"/>
+    <path d="M -9 -6 L 9 0 L -9 6 Z" transform="translate(272 215.2) rotate(-21.8)"/>
+    <path d="M -9 -6 L 9 0 L -9 6 Z" transform="translate(368 215.2) rotate(21.8)"/>
+    <path d="M -9 -6 L 9 0 L -9 6 Z" transform="translate(432 240.8) rotate(21.8)"/>
+    <path d="M -9 -6 L 9 0 L -9 6 Z" transform="translate(432 279.2) rotate(158.2)"/>
+    <path d="M -9 -6 L 9 0 L -9 6 Z" transform="translate(368 304.8) rotate(158.2)"/>
+    <path d="M -9 -6 L 9 0 L -9 6 Z" transform="translate(272 304.8) rotate(201.8)"/>
+    <path d="M -9 -6 L 9 0 L -9 6 Z" transform="translate(208 279.2) rotate(201.8)"/>
+  </g>
+
+  <!-- lane lengths [m] -->
+  <g font-size="11" fill="#1f6feb" text-anchor="middle">
+    <text x="228" y="206">0.108</text>
+    <text x="412" y="206">0.108</text>
+    <text x="412" y="326">0.108</text>
+    <text x="228" y="326">0.108</text>
+  </g>
+
+  <!-- vertices -->
+  <circle cx="160" cy="260" r="11" fill="#2da44e" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="480" cy="260" r="11" fill="#2da44e" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="320" cy="196" r="9" fill="#0969da" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="320" cy="324" r="9" fill="#0969da" stroke="#ffffff" stroke-width="2"/>
+
+  <g font-size="13" font-weight="bold" fill="#24292f">
+    <text x="142" y="256" text-anchor="end">charger_1</text>
+    <text x="498" y="256">charger_2</text>
+    <text x="320" y="174" text-anchor="middle">patrol_A</text>
+    <text x="320" y="354" text-anchor="middle">patrol_B</text>
+  </g>
+  <g font-size="10.5" fill="#57606a">
+    <text x="142" y="272" text-anchor="end">0.050, -0.100</text>
+    <text x="498" y="272">0.250, -0.100</text>
+    <text x="320" y="158" text-anchor="middle">0.150, -0.060</text>
+    <text x="320" y="370" text-anchor="middle">0.150, -0.140</text>
+  </g>
+
+  <!-- dimensions -->
+  <line x1="80" y1="444" x2="560" y2="444" stroke="#6e7781" stroke-width="1" marker-start="url(#a4Dim)" marker-end="url(#a4Dim)"/>
+  <text x="320" y="438" font-size="11" fill="#6e7781" text-anchor="middle">0.300 m (60 px)</text>
+  <line x1="40" y1="100" x2="40" y2="420" stroke="#6e7781" stroke-width="1" marker-start="url(#a4Dim)" marker-end="url(#a4Dim)"/>
+  <text x="28" y="260" font-size="11" fill="#6e7781" text-anchor="middle" transform="rotate(-90 28 260)">0.200 m (40 px)</text>
+
+  <!-- legend -->
+  <line x1="24" y1="466" x2="596" y2="466" stroke="#d0d7de" stroke-width="1"/>
+  <g font-size="12" fill="#24292f">
+    <circle cx="34" cy="486" r="8" fill="#2da44e"/>
+    <text x="48" y="490">charger / parking / holding</text>
+    <circle cx="238" cy="486" r="7" fill="#0969da"/>
+    <text x="252" y="490">patrol point (holding)</text>
+    <line x1="418" y1="486" x2="446" y2="486" stroke="#4c8bf5" stroke-width="4"/>
+    <path d="M -8 -5 L 8 0 L -8 5 Z" transform="translate(454 486)" fill="#1f6feb"/>
+    <text x="470" y="490">lane, one-way [m]</text>
+  </g>
+  <text x="24" y="510" font-size="11" fill="#6e7781">Two cubes cannot pass head-on on this mat, so opposing flows are separated by direction.</text>
+</svg>

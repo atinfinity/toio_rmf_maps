@@ -1,0 +1,212 @@
+# 提供マップの概要
+
+`toio_rmf_maps` は、toioプレイマット上で複数のtoio Core CubeをOpen-RMFのフリートとして
+動かすための**地図資材**を提供するパッケージです。マップそのもの(traffic-editor形式の
+`*.building.yaml` とfloorplan画像)を持ち、ビルド時にOpen-RMF用のnavグラフを生成します。
+
+## 1. マップ一覧
+
+| マップ | プレイマット | 画像サイズ | 実寸 | 頂点 | レーン | レーン方向 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `toio_a3` | A3サイズマット | 84 x 60 px | 0.420 x 0.300 m | 6 | 8 | 双方向 |
+| `toio_a4` | A4サイズマット | 60 x 40 px | 0.300 x 0.200 m | 4 | 4 | 一方通行(時計回り) |
+
+どちらも解像度は **0.005 m/px (5 mm/px)**、レベルは `L1` の1層のみ、`graph_idx` は `0`
+(=1フリート分のnavグラフ `nav_graphs/0.yaml`)です。floorplan画像は白(走行可能)と
+黒(壁)の2値で、外周1 px = 5 mmの枠だけが壁、内部に障害物はありません。
+
+## 2. ファイル構成
+
+```
+toio_rmf_maps/
+├── maps/
+│   ├── toio_a3/
+│   │   ├── toio_a3.building.yaml   # traffic-editor形式のマップ定義
+│   │   └── toio_a3_map.png         # floorplan(toio_navigationのmap画像と同一)
+│   └── toio_a4/
+│       ├── toio_a4.building.yaml
+│       └── toio_a4_map.png
+├── scripts/
+│   └── verify_alignment.py         # RMF座標系 == Nav2 map座標系 の検証
+└── CMakeLists.txt                  # navグラフ生成 + install + pytest登録
+```
+
+## 3. ビルド時のデータフロー
+
+`*.building.yaml` は成果物ではなく**入力**です。CMakeが各`building.yaml`について
+`building_map_generator nav` を実行し、navグラフを生成してinstallします。
+
+```mermaid
+flowchart LR
+    subgraph src["maps/ (このリポジトリが持つ入力)"]
+        BY["*.building.yaml<br/>vertices / lanes / measurement"]
+        PNG["*_map.png<br/>floorplan"]
+    end
+    GEN["building_map_generator nav<br/>(rmf_building_map_tools)"]
+    NAV["nav_graphs/0.yaml<br/>メートル単位の頂点・レーン"]
+    SHARE["share/toio_rmf_maps/maps/"]
+    RMF["building_map_server /<br/>toio_fleet_adapter"]
+    NAV2["toio_navigation<br/>map.yaml + 同一のmap画像"]
+    VER["verify_alignment.py<br/>(pytest)"]
+
+    BY --> GEN --> NAV --> SHARE --> RMF
+    PNG --> SHARE
+    BY -.-> VER
+    NAV -.-> VER
+    NAV2 -.-> VER
+```
+
+生成されるnavグラフの座標は**メートル**で、`building.yaml` のピクセル座標に
+measurementから求めたスケールを掛けたものです。
+
+## 4. 座標系
+
+このパッケージの設計上もっとも重要な点は、**RMF座標系とNav2 map座標系を一致させ
+(恒等変換)、フリートアダプタ側で座標変換を不要にしている**ことです。
+
+![座標系](images/coordinate_frames.svg)
+
+traffic-editorは画像左上を原点とし、`x = x_px * scale`、`y = -y_px * scale` で
+メートル座標を作ります。一方Nav2は画像左下を基準に
+`y = origin_y + (H - y_px) * resolution` とします。両者が全ピクセルで一致する条件は
+
+```
+scale == resolution  かつ  origin == [0, -H * resolution]
+```
+
+の2つだけで、toio_navigationの地図はこれを満たしています。
+
+| マップ | scale (measurement由来) | Nav2 resolution | 必要なNav2 origin | マップが占める領域 |
+| --- | --- | --- | --- | --- |
+| `toio_a3` | 0.150 m / 30 px = 0.005 | 0.005 | `[0, -0.300]` | x: 0〜0.420, y: -0.300〜0 |
+| `toio_a4` | 0.080 m / 16 px = 0.005 | 0.005 | `[0, -0.200]` | x: 0〜0.300, y: -0.200〜0 |
+
+> **注**: scaleは`building.yaml`の`measurements`(2頂点間の実距離)から決まります。
+> マップを追加する際はmeasurementを最低1つ必ず入れてください(無いとスケールが定まりません)。
+
+いずれの`y`も負値になります(原点が画像左上=マットの左上隅のため)。
+
+## 5. `toio_a3`
+
+![toio_a3 navグラフ](images/toio_a3_nav_graph.svg)
+
+左右端に充電/パーキング地点、内側に4つの巡回地点を置き、
+**外周リング + 縦2本の連絡レーン**という構成にしています。
+リング状に一周できるうえ縦レーンで中央を横断できるため、
+2地点間の経路の選択肢が多く、交通管制での迂回がしやすくなっています。
+
+### 頂点
+
+| idx | 名前 | ピクセル座標 | メートル座標 | 属性 |
+| --- | --- | --- | --- | --- |
+| 0 | `charger_1` | (12, 30) | (0.060, -0.150) | charger / parking_spot / holding_point |
+| 1 | `patrol_A` | (32, 14) | (0.160, -0.070) | holding_point |
+| 2 | `patrol_B` | (62, 14) | (0.310, -0.070) | holding_point |
+| 3 | `patrol_C` | (32, 46) | (0.160, -0.230) | holding_point |
+| 4 | `patrol_D` | (62, 46) | (0.310, -0.230) | holding_point |
+| 5 | `charger_2` | (74, 30) | (0.370, -0.150) | charger / parking_spot / holding_point |
+
+### レーン(すべて双方向)
+
+| レーン | 長さ | 役割 |
+| --- | --- | --- |
+| `charger_1` — `patrol_A` | 0.128 m | 外周リング |
+| `charger_1` — `patrol_C` | 0.128 m | 外周リング |
+| `patrol_A` — `patrol_B` | 0.150 m | 外周リング(上辺) |
+| `patrol_C` — `patrol_D` | 0.150 m | 外周リング(下辺) |
+| `patrol_B` — `charger_2` | 0.100 m | 外周リング |
+| `patrol_D` — `charger_2` | 0.100 m | 外周リング |
+| `patrol_A` — `patrol_C` | 0.160 m | 縦の連絡レーン |
+| `patrol_B` — `patrol_D` | 0.160 m | 縦の連絡レーン |
+
+`speed_limit` は `0`(=制限なし、フリート設定側の速度に従う)、`orientation` は未指定です。
+
+A3のレーンが双方向のままなのは、A4と同じ2台すれ違い検証で最接近 33.4 mm
+(キューブ幅32 mm超、非接触)となり、一方通行化が不要だったためです。
+ただし余裕は1〜2 mm程度と小さいので、レーンを増やす・頂点を動かす場合は
+再度すれ違い距離を確認してください。
+
+## 6. `toio_a4`
+
+![toio_a4 navグラフ](images/toio_a4_nav_graph.svg)
+
+A4マットは 0.30 x 0.20 m しかなく、**双方向レーンでは2台がすれ違えません**。
+初期実装では双方向レーン+中央の横断レーンでしたが、シミュレーションで2台が
+チャージャーを入れ替わる動作を試したところ、中心間距離が最小 19.9 mm
+(キューブ幅32 mm未満、つまり接触)まで接近しました。
+
+そのため現在は **`charger_1` → `patrol_A` → `charger_2` → `patrol_B` → `charger_1`
+の一方通行ループ**とし、対向流を方向で分離しています。この構成では同じ入れ替え動作で
+最小距離 59.6 mm(キューブの外接直径46 mmより大)となり、接触しません。
+
+### 頂点
+
+| idx | 名前 | ピクセル座標 | メートル座標 | 属性 |
+| --- | --- | --- | --- | --- |
+| 0 | `charger_1` | (10, 20) | (0.050, -0.100) | charger / parking_spot / holding_point |
+| 1 | `patrol_A` | (30, 12) | (0.150, -0.060) | holding_point |
+| 2 | `patrol_B` | (30, 28) | (0.150, -0.140) | holding_point |
+| 3 | `charger_2` | (50, 20) | (0.250, -0.100) | charger / parking_spot / holding_point |
+
+### レーン(すべて一方通行)
+
+| レーン | 長さ |
+| --- | --- |
+| `charger_1` → `patrol_A` | 0.108 m |
+| `patrol_A` → `charger_2` | 0.108 m |
+| `charger_2` → `patrol_B` | 0.108 m |
+| `patrol_B` → `charger_1` | 0.108 m |
+
+`patrol_A` と `patrol_B` を直接つなぐレーンは無く、`charger_1` から `charger_2` へは
+必ず `patrol_A` 経由、戻りは `patrol_B` 経由になります。
+
+## 7. 頂点の命名と役割
+
+| 名前 | 役割 | RMF側での使われ方 |
+| --- | --- | --- |
+| `charger_1` / `charger_2` | 充電・待機・パーキング | フリート設定でロボットのcharger名として指定。`is_parking_spot` により、アイドル時の退避先にもなる |
+| `patrol_A`〜`patrol_D` | 巡回・搬送の目的地 | `dispatch_patrol` などのタスクでwaypoint名として指定 |
+
+`is_holding_point` はすべての頂点に付いており、交通管制で待避が必要になった際の
+待機地点として使えます。充電地点は2箇所あるため、2台構成のフリートで各機に
+別々のchargerを割り当てられます。
+
+## 8. ビルドと検証
+
+```bash
+colcon build --symlink-install --packages-select toio_rmf_maps
+colcon test --packages-select toio_rmf_maps   # verify_alignment.py がpytestとして走る
+# あるいは単体で
+python3 scripts/verify_alignment.py
+```
+
+`scripts/verify_alignment.py` は各マップについて次の4点を検証します。
+
+1. measurementから求めたscaleがNav2 map.yamlの`resolution`と一致する
+2. Nav2 map.yamlの`origin`が `[0, -H * resolution]` になっている
+3. 生成されたnavグラフの各頂点が、`building.yaml`のピクセル座標から計算した
+   Nav2座標と一致する(許容誤差 5 mm)
+4. floorplan画像がtoio_navigationのmap画像とバイト単位で同一である
+
+3の検証には生成物が必要なため、ビルド後に実行してください
+(未ビルドの場合はnavグラフが見つからずエラーになります)。
+また1・2・4はtoio_navigationパッケージ(ソースツリーの隣、またはinstall済み)を参照します。
+
+## 9. マップを追加・変更するときは
+
+1. `maps/<name>/<name>.building.yaml` と floorplan画像を追加する。画像は
+   **toio_navigationのmap画像と同一のもの**を使う(検証4)。
+2. `measurements` を最低1つ入れ、そのスケールがNav2の`resolution`と一致するようにする。
+3. 対応するNav2 map.yamlの`origin`が `[0, -H * resolution, 0]` であることを確認する。
+4. `scripts/verify_alignment.py` の `NAV2_MAP_FOR` にマップ名とNav2 map.yaml名を追加する。
+5. ビルドして`colcon test`を通す。CMakeは`maps/*.building.yaml`をglobするため、
+   CMakeLists.txtの編集は不要。
+
+レーンを双方向にするか一方通行にするかは、マットの幅とキューブの外接直径(46 mm)から
+判断してください。A4のように狭いマットでは一方通行ループが安全です。
+
+## 関連リポジトリ
+
+- [toio_fleet_adapter](https://github.com/atinfinity/toio_fleet_adapter) — このnavグラフを使うRMFフリートアダプタ
+- [toio_rmf_bringup](https://github.com/atinfinity/toio_rmf_bringup) — システム全体の起動
+- toio_navigation — Nav2用のmap.yaml / map画像の供給元
