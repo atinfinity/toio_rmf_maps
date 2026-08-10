@@ -1,0 +1,46 @@
+name: colcon-test
+
+on: push
+
+jobs:
+  colcon-test:
+    runs-on: ubuntu-latest
+    container: ros:jazzy-ros-base
+    steps:
+      - name: Checkout toio_rmf_maps
+        uses: actions/checkout@v4
+        with:
+          path: src/toio_rmf_maps
+
+      # scripts/verify_alignment.py compares the floorplan images and the
+      # generated nav graphs against toio_navigation's Nav2 maps, and looks
+      # for them at src/toio_navigation/maps
+      - name: Checkout toio_navigation
+        uses: actions/checkout@v4
+        with:
+          repository: atinfinity/toio_navigation
+          path: src/toio_navigation
+
+      # toio_navigation is checked out for its map files only; it is never
+      # built here, so resolve dependencies for toio_rmf_maps alone instead
+      # of pulling in navigation2
+      - name: Install dependencies
+        shell: bash
+        run: |
+          apt-get update
+          rosdep update
+          rosdep install --from-paths src/toio_rmf_maps --ignore-src -y
+
+      - name: Build
+        shell: bash
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          colcon build --packages-up-to toio_rmf_maps
+
+      - name: Test
+        shell: bash
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          source install/setup.bash
+          colcon test --packages-select toio_rmf_maps --event-handlers console_cohesion+
+          colcon test-result --verbose
