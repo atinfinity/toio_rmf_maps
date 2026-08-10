@@ -8,7 +8,7 @@ jobs:
     container: ros:jazzy-ros-base
     steps:
       - name: Checkout toio_rmf_maps
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: src/toio_rmf_maps
 
@@ -16,7 +16,7 @@ jobs:
       # generated nav graphs against toio_navigation's Nav2 maps, and looks
       # for them at src/toio_navigation/maps
       - name: Checkout toio_navigation
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: atinfinity/toio_navigation
           path: src/toio_navigation
