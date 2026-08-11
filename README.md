@@ -1,5 +1,7 @@
 # toio_rmf_maps
 
+[![colcon-test](https://github.com/atinfinity/toio_rmf_maps/actions/workflows/colcon-test.yml/badge.svg)](https://github.com/atinfinity/toio_rmf_maps/actions/workflows/colcon-test.yml)
+
 toioプレイマット用のOpen-RMF地図資材(building.yaml / navグラフ)。
 
 - `maps/toio_a3/` / `maps/toio_a4/`: traffic-editor形式の `*.building.yaml` と
