@@ -9,7 +9,7 @@
   </defs>
 
   <rect x="0" y="0" width="620" height="520" fill="#ffffff"/>
-  <text x="24" y="28" font-size="15" font-weight="bold" fill="#24292f">toio_a4 : 0.30 x 0.20 m / 4 vertices / 4 one-way lanes (clockwise loop)</text>
+  <text x="24" y="28" font-size="15" font-weight="bold" fill="#24292f">toio_a4 : 0.30 x 0.20 m / 6 vertices / one-way loop + 2 charger spurs</text>
 
   <rect x="80" y="100" width="480" height="320" fill="#fafafa" stroke="#24292f" stroke-width="3"/>
 
@@ -21,32 +21,48 @@
   <circle cx="80" cy="100" r="4" fill="#d1741f"/>
   <text x="90" y="88" font-size="11" fill="#d1741f">origin (0, 0)</text>
 
-  <!-- lanes: charger_1 -> patrol_A -> charger_2 -> patrol_B -> charger_1 -->
+  <!-- loop lanes: approach_1 -> patrol_A -> approach_2 -> patrol_B -> approach_1 -->
   <g stroke="#4c8bf5" stroke-width="4" stroke-linecap="round">
-    <line x1="160" y1="260" x2="320" y2="196"/>
-    <line x1="320" y1="196" x2="480" y2="260"/>
-    <line x1="480" y1="260" x2="320" y2="324"/>
-    <line x1="320" y1="324" x2="160" y2="260"/>
+    <line x1="240" y1="260" x2="320" y2="196"/>
+    <line x1="320" y1="196" x2="400" y2="260"/>
+    <line x1="400" y1="260" x2="320" y2="324"/>
+    <line x1="320" y1="324" x2="240" y2="260"/>
   </g>
 
-  <!-- direction arrows -->
+  <!-- charger spurs (bidirectional) -->
+  <g stroke="#8250df" stroke-width="4" stroke-linecap="round">
+    <line x1="160" y1="260" x2="240" y2="260"/>
+    <line x1="400" y1="260" x2="480" y2="260"/>
+  </g>
+
+  <!-- loop direction arrows -->
   <g fill="#1f6feb">
-    <path d="M -9 -6 L 9 0 L -9 6 Z" transform="translate(208 240.8) rotate(-21.8)"/>
-    <path d="M -9 -6 L 9 0 L -9 6 Z" transform="translate(272 215.2) rotate(-21.8)"/>
-    <path d="M -9 -6 L 9 0 L -9 6 Z" transform="translate(368 215.2) rotate(21.8)"/>
-    <path d="M -9 -6 L 9 0 L -9 6 Z" transform="translate(432 240.8) rotate(21.8)"/>
-    <path d="M -9 -6 L 9 0 L -9 6 Z" transform="translate(432 279.2) rotate(158.2)"/>
-    <path d="M -9 -6 L 9 0 L -9 6 Z" transform="translate(368 304.8) rotate(158.2)"/>
-    <path d="M -9 -6 L 9 0 L -9 6 Z" transform="translate(272 304.8) rotate(201.8)"/>
-    <path d="M -9 -6 L 9 0 L -9 6 Z" transform="translate(208 279.2) rotate(201.8)"/>
+    <path d="M -9 -6 L 9 0 L -9 6 Z" transform="translate(272 234.4) rotate(-38.66)"/>
+    <path d="M -9 -6 L 9 0 L -9 6 Z" transform="translate(368 234.4) rotate(38.66)"/>
+    <path d="M -9 -6 L 9 0 L -9 6 Z" transform="translate(368 285.6) rotate(141.34)"/>
+    <path d="M -9 -6 L 9 0 L -9 6 Z" transform="translate(272 285.6) rotate(218.66)"/>
+  </g>
+
+  <!-- spur arrows, both ways -->
+  <g fill="#8250df">
+    <path d="M -8 -5 L 8 0 L -8 5 Z" transform="translate(186 260) rotate(180)"/>
+    <path d="M -8 -5 L 8 0 L -8 5 Z" transform="translate(214 260)"/>
+    <path d="M -8 -5 L 8 0 L -8 5 Z" transform="translate(426 260)"/>
+    <path d="M -8 -5 L 8 0 L -8 5 Z" transform="translate(454 260) rotate(180)"/>
   </g>
 
   <!-- lane lengths [m] -->
   <g font-size="11" fill="#1f6feb" text-anchor="middle">
-    <text x="228" y="206">0.108</text>
-    <text x="412" y="206">0.108</text>
-    <text x="412" y="326">0.108</text>
-    <text x="228" y="326">0.108</text>
+    <text x="258" y="214">0.064</text>
+    <text x="382" y="214">0.064</text>
+    <text x="382" y="316">0.064</text>
+    <text x="258" y="316">0.064</text>
+  </g>
+  <g font-size="11" fill="#8250df" text-anchor="middle">
+    <text x="200" y="248">0.050</text>
+    <text x="440" y="248">0.050</text>
+    <text x="200" y="284" font-weight="bold">dock 180.0&#176;</text>
+    <text x="440" y="284" font-weight="bold">dock 0.0&#176;</text>
   </g>
 
   <!-- vertices -->
@@ -54,6 +70,8 @@
   <circle cx="480" cy="260" r="11" fill="#2da44e" stroke="#ffffff" stroke-width="2"/>
   <circle cx="320" cy="196" r="9" fill="#0969da" stroke="#ffffff" stroke-width="2"/>
   <circle cx="320" cy="324" r="9" fill="#0969da" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="240" cy="260" r="8" fill="#8250df" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="400" cy="260" r="8" fill="#8250df" stroke="#ffffff" stroke-width="2"/>
 
   <g font-size="13" font-weight="bold" fill="#24292f">
     <text x="142" y="256" text-anchor="end">charger_1</text>
@@ -66,6 +84,10 @@
     <text x="498" y="272">0.250, -0.100</text>
     <text x="320" y="158" text-anchor="middle">0.150, -0.060</text>
     <text x="320" y="370" text-anchor="middle">0.150, -0.140</text>
+  </g>
+  <g font-size="11.5" font-weight="bold" fill="#8250df" text-anchor="middle">
+    <text x="238" y="304">approach_1</text>
+    <text x="406" y="304">approach_2</text>
   </g>
 
   <!-- dimensions -->
@@ -81,9 +103,15 @@
     <text x="48" y="490">charger / parking / holding</text>
     <circle cx="238" cy="486" r="7" fill="#0969da"/>
     <text x="252" y="490">patrol point (holding)</text>
-    <line x1="418" y1="486" x2="446" y2="486" stroke="#4c8bf5" stroke-width="4"/>
-    <path d="M -8 -5 L 8 0 L -8 5 Z" transform="translate(454 486)" fill="#1f6feb"/>
-    <text x="470" y="490">lane, one-way [m]</text>
+    <circle cx="392" cy="486" r="7" fill="#8250df"/>
+    <text x="406" y="490">charger approach (holding)</text>
   </g>
-  <text x="24" y="510" font-size="11" fill="#6e7781">Two cubes cannot pass head-on on this mat, so opposing flows are separated by direction.</text>
+  <g font-size="12" fill="#24292f">
+    <line x1="34" y1="508" x2="62" y2="508" stroke="#4c8bf5" stroke-width="4"/>
+    <path d="M -8 -5 L 8 0 L -8 5 Z" transform="translate(70 508)" fill="#1f6feb"/>
+    <text x="86" y="512">loop lane, one-way [m]</text>
+    <line x1="252" y1="508" x2="280" y2="508" stroke="#8250df" stroke-width="4"/>
+    <path d="M -8 -5 L 8 0 L -8 5 Z" transform="translate(288 508)" fill="#8250df"/>
+    <text x="304" y="512">charger spur, bidirectional (inbound = dock lane)</text>
+  </g>
 </svg>
