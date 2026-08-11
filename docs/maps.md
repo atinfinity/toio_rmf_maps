@@ -126,6 +126,19 @@ A3のレーンが双方向のままなのは、A4と同じ2台すれ違い検証
 ただし余裕は1〜2 mm程度と小さいので、レーンを増やす・頂点を動かす場合は
 再度すれ違い距離を確認してください。
 
+### A3にドックが無い理由
+
+A3のチャージャー頂点には `dock_name` を**付けられません**。双方向レーンは生成時に
+一方通行の対に分割され、`dock_name` はチャージャー側へ向かう方向すべてに付きます。
+A3の各チャージャーには流入レーンが2本あるため同じdock名が2本に重複し、
+`Adapter::add_easy_fleet` が「Each dock name on a graph must be unique」として
+**フリートの追加自体を拒否**します(fleet adapterが起動しません)。
+
+A3でも精密停車したい場合は、チャージャーの手前に一方通行の進入頂点を足して
+流入レーンを1本にするグラフ再設計が必要で、すれ違い距離の再検証も伴います。
+現状のA3では `destination.dock` が常に `None` になり、fleet adapter は従来どおり
+Nav2 のみで到着します。A4のドックについては §6 を参照してください。
+
 ## 6. `toio_a4`
 
 ![toio_a4 navグラフ](images/toio_a4_nav_graph.svg)
@@ -143,28 +156,49 @@ A4マットは 0.30 x 0.20 m しかなく、**双方向レーンでは2台がす
 
 | idx | 名前 | ピクセル座標 | メートル座標 | 属性 |
 | --- | --- | --- | --- | --- |
-| 0 | `charger_1` | (10, 20) | (0.050, -0.100) | charger / parking_spot / holding_point |
+| 0 | `charger_1` | (10, 20) | (0.050, -0.100) | charger / parking_spot / holding_point / **dock_name `charger_1`** |
 | 1 | `patrol_A` | (30, 12) | (0.150, -0.060) | holding_point |
 | 2 | `patrol_B` | (30, 28) | (0.150, -0.140) | holding_point |
-| 3 | `charger_2` | (50, 20) | (0.250, -0.100) | charger / parking_spot / holding_point |
+| 3 | `charger_2` | (50, 20) | (0.250, -0.100) | charger / parking_spot / holding_point / **dock_name `charger_2`** |
 
 ### レーン(すべて一方通行)
 
-| レーン | 長さ |
-| --- | --- |
-| `charger_1` → `patrol_A` | 0.108 m |
-| `patrol_A` → `charger_2` | 0.108 m |
-| `charger_2` → `patrol_B` | 0.108 m |
-| `patrol_B` → `charger_1` | 0.108 m |
+| レーン | 長さ | 備考 |
+| --- | --- | --- |
+| `charger_1` → `patrol_A` | 0.108 m | `undock_name`(RMFは解釈しない) |
+| `patrol_A` → `charger_2` | 0.108 m | **ドックレーン** `charger_2`、到着姿勢 -21.80° |
+| `charger_2` → `patrol_B` | 0.108 m | `undock_name`(RMFは解釈しない) |
+| `patrol_B` → `charger_1` | 0.108 m | **ドックレーン** `charger_1`、到着姿勢 158.20° |
 
 `patrol_A` と `patrol_B` を直接つなぐレーンは無く、`charger_1` から `charger_2` へは
 必ず `patrol_A` 経由、戻りは `patrol_B` 経由になります。
+
+### ドック(A4のみ)
+
+チャージャー頂点の `dock_name` により、そこへ流入するレーンが RMF の Dock イベントに
+なります。fleet adapter はこのレーンを2段階で走ります — Nav2 で waypoint まで走り、
+その後 `/<ns>/dock_to_pose` でキューブ内蔵のターゲット走行に精密停車させます
+(toio_fleet_adapter#3)。到着姿勢は**流入レーンの向き**で、waypoint 自身の向きでは
+ありません。
+
+留意点が3つあります。
+
+- `dock_name` は流入レーン**すべて**に伝播します。同じdock名が2本以上のレーンに付くと
+  `Adapter::add_easy_fleet` がフリートの追加自体を拒否するため、この構成が成立するのは
+  **A4が一方通行で、各チャージャーへの流入レーンが1本だけ**だからです。A4を双方向に
+  戻すとドックは壊れます。
+- チャージャーはループから分岐したスパーではなく**ループ上**にあるため、通過するだけの
+  経路でもドックが走ります。`charger_2` の到着姿勢 -21.80° に対し次のレーンは -158.20°
+  方向なので、通過ドックのたびに約136°のその場旋回が入ります。
+- RMF は Dock イベントの所要時間を**5秒固定**で見積もります(`parse_graph.cpp`)。実際の
+  ドック時間とは無関係で、A4には迂回路が無いため経路選択には影響しませんが、
+  タスクの見積時間は伸びます。
 
 ## 7. 頂点の命名と役割
 
 | 名前 | 役割 | RMF側での使われ方 |
 | --- | --- | --- |
-| `charger_1` / `charger_2` | 充電・待機・パーキング | フリート設定でロボットのcharger名として指定。`is_parking_spot` により、アイドル時の退避先にもなる |
+| `charger_1` / `charger_2` | 充電・待機・パーキング | フリート設定でロボットのcharger名として指定。`is_parking_spot` により、アイドル時の退避先にもなる。A4では `dock_name` を持ち、流入レーンがRMFのDockイベントになる(§6参照) |
 | `patrol_A`〜`patrol_D` | 巡回・搬送の目的地 | `dispatch_patrol` などのタスクでwaypoint名として指定 |
 
 `is_holding_point` はすべての頂点に付いており、交通管制で待避が必要になった際の
