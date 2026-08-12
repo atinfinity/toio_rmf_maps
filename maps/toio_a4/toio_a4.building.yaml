@@ -46,10 +46,16 @@ levels:
       # cube's built-in motion ignores the costmaps, so a robot that docks
       # while merely passing through drives into whatever is parked there.
       - [10, 20, 0, charger_1, {dock_name: [1, "charger_1"], is_charger: [4, true], is_holding_point: [4, true], is_parking_spot: [4, true]}]
+      #
+      # pickup_dispenser / dropoff_ingestor make the patrol points selectable
+      # as delivery pickup/dropoff in the rmf-web dashboard (its form builds
+      # the place->handler lists from these params); the handlers are the
+      # toio_rmf_bringup mock workcells. Chargers and approach points are
+      # deliberately left out - a delivery should not hold a robot there.
       - [20, 20, 0, approach_1, {is_holding_point: [4, true]}]
-      - [30, 12, 0, patrol_A, {is_holding_point: [4, true]}]
+      - [30, 12, 0, patrol_A, {dropoff_ingestor: [1, "toio_ingestor"], is_holding_point: [4, true], pickup_dispenser: [1, "toio_dispenser"]}]
       - [40, 20, 0, approach_2, {is_holding_point: [4, true]}]
-      - [30, 28, 0, patrol_B, {is_holding_point: [4, true]}]
+      - [30, 28, 0, patrol_B, {dropoff_ingestor: [1, "toio_ingestor"], is_holding_point: [4, true], pickup_dispenser: [1, "toio_dispenser"]}]
       - [50, 20, 0, charger_2, {dock_name: [1, "charger_2"], is_charger: [4, true], is_holding_point: [4, true], is_parking_spot: [4, true]}]
     walls:
       []
