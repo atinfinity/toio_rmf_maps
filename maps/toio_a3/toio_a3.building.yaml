@@ -24,11 +24,17 @@ levels:
     models:
       []
     vertices:
+      # pickup_dispenser / dropoff_ingestor make each patrol point selectable
+      # as a delivery pickup/dropoff in the rmf-web dashboard, whose form
+      # builds its place->handler lists from these vertex params. The CLI
+      # (dispatch_delivery -ph/-dh) already allows any waypoint with the
+      # handlers given explicitly; this mirrors that. The handlers are the
+      # toio_rmf_bringup mock workcells, which answer for any waypoint.
       - [12, 30, 0, charger_1, {is_charger: [4, true], is_holding_point: [4, true], is_parking_spot: [4, true]}]
-      - [32, 14, 0, patrol_A, {is_holding_point: [4, true]}]
-      - [62, 14, 0, patrol_B, {is_holding_point: [4, true]}]
-      - [32, 46, 0, patrol_C, {is_holding_point: [4, true]}]
-      - [62, 46, 0, patrol_D, {is_holding_point: [4, true]}]
+      - [32, 14, 0, patrol_A, {dropoff_ingestor: [1, "toio_ingestor"], is_holding_point: [4, true], pickup_dispenser: [1, "toio_dispenser"]}]
+      - [62, 14, 0, patrol_B, {dropoff_ingestor: [1, "toio_ingestor"], is_holding_point: [4, true], pickup_dispenser: [1, "toio_dispenser"]}]
+      - [32, 46, 0, patrol_C, {dropoff_ingestor: [1, "toio_ingestor"], is_holding_point: [4, true], pickup_dispenser: [1, "toio_dispenser"]}]
+      - [62, 46, 0, patrol_D, {dropoff_ingestor: [1, "toio_ingestor"], is_holding_point: [4, true], pickup_dispenser: [1, "toio_dispenser"]}]
       - [74, 30, 0, charger_2, {is_charger: [4, true], is_holding_point: [4, true], is_parking_spot: [4, true]}]
     walls:
       []

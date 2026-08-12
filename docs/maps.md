@@ -100,11 +100,15 @@ scale == resolution  かつ  origin == [0, -H * resolution]
 | idx | 名前 | ピクセル座標 | メートル座標 | 属性 |
 | --- | --- | --- | --- | --- |
 | 0 | `charger_1` | (12, 30) | (0.060, -0.150) | charger / parking_spot / holding_point |
-| 1 | `patrol_A` | (32, 14) | (0.160, -0.070) | holding_point |
-| 2 | `patrol_B` | (62, 14) | (0.310, -0.070) | holding_point |
-| 3 | `patrol_C` | (32, 46) | (0.160, -0.230) | holding_point |
-| 4 | `patrol_D` | (62, 46) | (0.310, -0.230) | holding_point |
+| 1 | `patrol_A` | (32, 14) | (0.160, -0.070) | holding_point / 荷役ポイント※ |
+| 2 | `patrol_B` | (62, 14) | (0.310, -0.070) | holding_point / 荷役ポイント※ |
+| 3 | `patrol_C` | (32, 46) | (0.160, -0.230) | holding_point / 荷役ポイント※ |
+| 4 | `patrol_D` | (62, 46) | (0.310, -0.230) | holding_point / 荷役ポイント※ |
 | 5 | `charger_2` | (74, 30) | (0.370, -0.150) | charger / parking_spot / holding_point |
+
+※荷役ポイント = `pickup_dispenser: toio_dispenser` / `dropoff_ingestor: toio_ingestor` の
+vertex params。rmf-webダッシュボードのdeliveryフォームはこのパラメータから
+pickup/dropoffの選択肢(place→handler対応)を作る(§7参照)。
 
 ### レーン(すべて双方向)
 
@@ -162,10 +166,13 @@ A4マットは 0.30 x 0.20 m しかなく、**双方向レーンでは2台がす
 | --- | --- | --- | --- | --- |
 | 0 | `charger_1` | (10, 20) | (0.050, -0.100) | charger / parking_spot / holding_point / **dock_name `charger_1`** |
 | 1 | `approach_1` | (20, 20) | (0.100, -0.100) | holding_point(`charger_1` の分岐点) |
-| 2 | `patrol_A` | (30, 12) | (0.150, -0.060) | holding_point |
+| 2 | `patrol_A` | (30, 12) | (0.150, -0.060) | holding_point / 荷役ポイント※ |
 | 3 | `approach_2` | (40, 20) | (0.200, -0.100) | holding_point(`charger_2` の分岐点) |
-| 4 | `patrol_B` | (30, 28) | (0.150, -0.140) | holding_point |
+| 4 | `patrol_B` | (30, 28) | (0.150, -0.140) | holding_point / 荷役ポイント※ |
 | 5 | `charger_2` | (50, 20) | (0.250, -0.100) | charger / parking_spot / holding_point / **dock_name `charger_2`** |
+
+※荷役ポイントの意味はA3の頂点表の注記を参照。チャージャーと分岐点には付けない
+(deliveryの荷役でロボットをそこに留めるべきではないため)。
 
 ### レーン
 
@@ -221,7 +228,7 @@ A4マットは 0.30 x 0.20 m しかなく、**双方向レーンでは2台がす
 | 名前 | 役割 | RMF側での使われ方 |
 | --- | --- | --- |
 | `charger_1` / `charger_2` | 充電・待機・パーキング | フリート設定でロボットのcharger名として指定。`is_parking_spot` により、アイドル時の退避先にもなる。A4では `dock_name` を持ち、流入レーンがRMFのDockイベントになる(§6参照) |
-| `patrol_A`〜`patrol_D` | 巡回・搬送の目的地 | `dispatch_patrol` などのタスクでwaypoint名として指定 |
+| `patrol_A`〜`patrol_D` | 巡回・搬送の目的地 | `dispatch_patrol` などのタスクでwaypoint名として指定。`pickup_dispenser` / `dropoff_ingestor` params(値はtoio_rmf_bringupのmockワークセル名)を持ち、rmf-webダッシュボードのdeliveryフォームでpickup/dropoff地点として選択できる |
 | `approach_1` / `approach_2` (A4のみ) | チャージャースパーの分岐点 | 周回ループ上の頂点。チャージャーを通過経路から外すためにある(§6参照) |
 
 `is_holding_point` はすべての頂点に付いており、交通管制で待避が必要になった際の
