@@ -21,6 +21,11 @@ jobs:
           repository: atinfinity/toio_navigation
           path: src/toio_navigation
 
+      # Now that toio_navigation is a test_depend, colcon would try to build
+      # it from src; keep it as a plain checkout of map files.
+      - name: Exclude toio_navigation from the build
+        run: touch src/toio_navigation/COLCON_IGNORE
+
       # toio_navigation is checked out for its map files only; it is never
       # built here, so resolve dependencies for toio_rmf_maps alone instead
       # of pulling in navigation2
