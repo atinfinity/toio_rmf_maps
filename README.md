@@ -8,8 +8,8 @@ toioプレイマット用のOpen-RMF地図資材(building.yaml / navグラフ)�
   floorplan画像(toio_navigationのmap画像と同一)
 - ビルド時に `building_map_generator nav` でnavグラフ(`nav_graphs/0.yaml`)を自動生成
 - `scripts/verify_alignment.py`: **RMF座標系 = Nav2 map座標系(恒等変換)** の検証。
-  navグラフ頂点座標とNav2 map.yaml(resolution/origin)・floorplan画像の一致を突合する
-  (pytestとしても実行される)
+  navグラフ頂点座標とNav2 map.yaml(resolution/origin)・floorplan画像を突き合わせ、
+  一致を確認する(pytestとしても実行される)
 
 ## 対応環境
 
