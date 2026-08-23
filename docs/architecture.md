@@ -44,6 +44,7 @@ flowchart TB
 | [toio_fleet_adapter](https://github.com/atinfinity/toio_fleet_adapter) | `maps/toio_<mat>/nav_graphs/0.yaml` をフリートのnavグラフとして読み込む |
 | [toio_navigation](https://github.com/atinfinity/toio_navigation) | Nav2用のmap.yaml / map画像の供給元。floorplan画像は同一で、座標系も一致させている |
 | [toio_ros2](https://github.com/atinfinity/toio_ros2) / [toio_gazebo](https://github.com/atinfinity/toio_gazebo) | 実機・シミュレーションのロボット層(本パッケージとの直接の依存は無い) |
+| [toio_rmf_map_editor](https://github.com/atinfinity/toio_rmf_map_editor) | `building.yaml` を編集・検証する GUI / CLI。地図を変えるときはこれで編集し、`toio-rmf-map-validate` で dock 制約と Nav2 座標系の一致を確認する(CI でも実行) |
 
 関連パッケージのブランチは、toio_ros2 / toio_navigation が `jazzy`、
 toio_description / toio_gazebo が `main` です。
