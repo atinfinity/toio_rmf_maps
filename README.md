@@ -7,7 +7,11 @@ toioプレイマット(A3 / A4)用のOpen-RMF地図資材(`building.yaml` / nav�
 
 - `maps/toio_a3/`, `maps/toio_a4/`: traffic-editor形式の `*.building.yaml` とfloorplan画像
 - ビルド時に `building_map_generator nav` でnavグラフ(`nav_graphs/0.yaml`)を自動生成
-- `scripts/verify_alignment.py`: RMF座標系とNav2 map座標系が一致していることを検証(pytestとしても実行)
+- `scripts/verify_alignment.py`: RMF座標系とNav2 map座標系が一致していることを検証(pytestとしても実行)。
+  `toio-rmf-map-validate --map-yaml` と一部重なるが役割が違う: validate は **ビルド前の
+  `building.yaml` 単体**の静的検査(頂点・レーン・dock 制約・計測スケール・Nav2 座標系)、
+  verify_alignment は **ビルドで生成した navグラフ**と Nav2 マップ画像の突き合わせ。
+  座標系の条件(resolution / origin)は両方で見る(前者は編集時、後者は生成物で)
 
 ## 対応環境
 
@@ -39,3 +43,4 @@ python3 scripts/verify_alignment.py
 - [toio_rmf_bringup](https://github.com/atinfinity/toio_rmf_bringup): 全体の一括起動
 - [toio_fleet_adapter](https://github.com/atinfinity/toio_fleet_adapter): navグラフを読み込むフリートアダプタ
 - [toio_navigation](https://github.com/atinfinity/toio_navigation): Nav2用map.yaml / map画像の供給元
+- [toio_rmf_map_editor](https://github.com/atinfinity/toio_rmf_map_editor): `building.yaml` の編集・検証ツール(`toio-rmf-map-validate` は CI でも実行)

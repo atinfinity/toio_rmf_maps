@@ -37,6 +37,22 @@ jobs:
           rosdep install --from-paths src/toio_rmf_maps --ignore-src -y \
             --skip-keys toio_navigation
 
+      # Static check of each building.yaml with toio_rmf_map_editor's
+      # validator (vertex / lane / dock constraints, measurement scale, and
+      # the Nav2 coordinate frame via --map-yaml) before anything is built.
+      # verify_alignment.py below checks the generated nav graphs instead.
+      - name: Validate building.yaml
+        shell: bash
+        run: |
+          apt-get install -y curl
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          export PATH="$HOME/.local/bin:$PATH"
+          for mat in a3 a4; do
+            uvx --from git+https://github.com/atinfinity/toio_rmf_map_editor \
+              toio-rmf-map-validate src/toio_rmf_maps/maps/toio_$mat/toio_$mat.building.yaml \
+              --map-yaml src/toio_navigation/maps/toio_${mat}_map.yaml
+          done
+
       - name: Build
         shell: bash
         run: |
