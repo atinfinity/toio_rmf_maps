@@ -160,15 +160,27 @@ A4マットは 0.30 x 0.20 m しかなく、**双方向レーンでは2台がす
 短い双方向スパーの先**にあります。こうすることで、通過するだけのロボットは
 チャージャー頂点に入らず、駐機中のキューブへ突っ込みません(理由は §6 のドック節)。
 
+**ループ全体は mutex group `ring` に入っています**(4 頂点と 4 レーン。チャージャー
+スパーは含めない)。ロボットはループに入る前に `ring` を取得し、スパーへ戻るまで
+保持するので、**ループ上に居るのは常に 1 台**です。一方通行だけでは、片方が周回中に
+もう片方がスパーから出てきたときに分岐点付近で接触しました(実機で中心間 20〜27 mm、
+[toio_rmf_bringup#56](https://github.com/atinfinity/toio_rmf_bringup/issues/56))。
+mutex 化後は 2 台目が `waiting to lock mutex group [ring] … held by [toio1]` と
+チャージャーで待ち、1 台目が戻り次第出発します(実機 2 回とも forfeit 0・接触なし、
+最接近 52 mm)。代償として 2 台同時のタスクは直列化されます。
+
+mutex の調停は RMF の `mutex_group_supervisor` ノードが行うので、起動側
+(`toio_rmf.launch.py`)に含まれている必要があります。無いと取得待ちのまま動きません。
+
 ### 頂点
 
 | idx | 名前 | ピクセル座標 | メートル座標 | 属性 |
 | --- | --- | --- | --- | --- |
 | 0 | `charger_1` | (10, 20) | (0.050, -0.100) | charger / parking_spot / holding_point / **dock_name `charger_1`** |
-| 1 | `approach_1` | (20, 20) | (0.100, -0.100) | holding_point(`charger_1` の分岐点) |
-| 2 | `patrol_A` | (30, 12) | (0.150, -0.060) | holding_point / 荷役ポイント※ |
-| 3 | `approach_2` | (40, 20) | (0.200, -0.100) | holding_point(`charger_2` の分岐点) |
-| 4 | `patrol_B` | (30, 28) | (0.150, -0.140) | holding_point / 荷役ポイント※ |
+| 1 | `approach_1` | (20, 20) | (0.100, -0.100) | holding_point(`charger_1` の分岐点) / mutex `ring` |
+| 2 | `patrol_A` | (30, 12) | (0.150, -0.060) | holding_point / 荷役ポイント※ / mutex `ring` |
+| 3 | `approach_2` | (40, 20) | (0.200, -0.100) | holding_point(`charger_2` の分岐点) / mutex `ring` |
+| 4 | `patrol_B` | (30, 28) | (0.150, -0.140) | holding_point / 荷役ポイント※ / mutex `ring` |
 | 5 | `charger_2` | (50, 20) | (0.250, -0.100) | charger / parking_spot / holding_point / **dock_name `charger_2`** |
 
 ※荷役ポイントの意味はA3の頂点表の注記を参照。チャージャーと分岐点には付けない
@@ -176,7 +188,7 @@ A4マットは 0.30 x 0.20 m しかなく、**双方向レーンでは2台がす
 
 ### レーン
 
-周回ループ(一方通行、時計回り):
+周回ループ(一方通行、時計回り。4 本とも mutex `ring`):
 
 | レーン | 長さ |
 | --- | --- |

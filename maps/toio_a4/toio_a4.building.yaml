@@ -20,10 +20,13 @@ levels:
       # bidirectional spur. Robots only enter a charger when that charger
       # is where they are going, so a cube parked on one is never driven
       # into by a cube merely passing by (see the dock note below).
-      - [1, 2, {bidirectional: [4, false], graph_idx: [2, 0], orientation: [1, ""], speed_limit: [3, 0]}]
-      - [2, 3, {bidirectional: [4, false], graph_idx: [2, 0], orientation: [1, ""], speed_limit: [3, 0]}]
-      - [3, 4, {bidirectional: [4, false], graph_idx: [2, 0], orientation: [1, ""], speed_limit: [3, 0]}]
-      - [4, 1, {bidirectional: [4, false], graph_idx: [2, 0], orientation: [1, ""], speed_limit: [3, 0]}]
+      #
+      # mutex "ring" on the four loop lanes (with the loop vertices below):
+      # one cube on the loop at a time, see the vertex comment.
+      - [1, 2, {bidirectional: [4, false], graph_idx: [2, 0], mutex: [1, "ring"], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [2, 3, {bidirectional: [4, false], graph_idx: [2, 0], mutex: [1, "ring"], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [3, 4, {bidirectional: [4, false], graph_idx: [2, 0], mutex: [1, "ring"], orientation: [1, ""], speed_limit: [3, 0]}]
+      - [4, 1, {bidirectional: [4, false], graph_idx: [2, 0], mutex: [1, "ring"], orientation: [1, ""], speed_limit: [3, 0]}]
       # Charger spurs, bidirectional so each yields exactly one dock lane
       # (inbound) and one undock lane (outbound)
       - [1, 0, {bidirectional: [4, true], graph_idx: [2, 0], orientation: [1, ""], speed_limit: [3, 0]}]
@@ -52,10 +55,19 @@ levels:
       # the place->handler lists from these params); the handlers are the
       # toio_rmf_bringup mock workcells. Chargers and approach points are
       # deliberately left out - a delivery should not hold a robot there.
-      - [20, 20, 0, approach_1, {is_holding_point: [4, true]}]
-      - [30, 12, 0, patrol_A, {dropoff_ingestor: [1, "toio_ingestor"], is_holding_point: [4, true], pickup_dispenser: [1, "toio_dispenser"]}]
-      - [40, 20, 0, approach_2, {is_holding_point: [4, true]}]
-      - [30, 28, 0, patrol_B, {dropoff_ingestor: [1, "toio_ingestor"], is_holding_point: [4, true], pickup_dispenser: [1, "toio_dispenser"]}]
+      - [20, 20, 0, approach_1, {is_holding_point: [4, true], mutex: [1, "ring"]}]
+      #
+      # mutex "ring" covers the whole one-way loop (its four vertices and,
+      # below, its four lanes): a robot must hold the group before it enters
+      # the loop and keeps it until it is back on a charger spur, so only one
+      # cube is ever on the loop. The mat is too small for two - the vicinity
+      # (0.06 m) exceeds the vertex spacing - and letting both in ends in
+      # physical contact (toio_rmf_bringup#56: 20-27 mm centre distance).
+      # The charger spurs stay outside the group, so the second robot waits
+      # parked on its charger and leaves as soon as the loop is free.
+      - [30, 12, 0, patrol_A, {dropoff_ingestor: [1, "toio_ingestor"], is_holding_point: [4, true], mutex: [1, "ring"], pickup_dispenser: [1, "toio_dispenser"]}]
+      - [40, 20, 0, approach_2, {is_holding_point: [4, true], mutex: [1, "ring"]}]
+      - [30, 28, 0, patrol_B, {dropoff_ingestor: [1, "toio_ingestor"], is_holding_point: [4, true], mutex: [1, "ring"], pickup_dispenser: [1, "toio_dispenser"]}]
       - [50, 20, 0, charger_2, {dock_name: [1, "charger_2"], is_charger: [4, true], is_holding_point: [4, true], is_parking_spot: [4, true]}]
     walls:
       []
